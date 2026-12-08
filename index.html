@@ -1,0 +1,525 @@
+<!doctype html>
+<!-- Vị trí file: wp-content/gb-tools/calculators/cong-cu-tinh-lai-lo-co-phieu.html -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công cụ tính lãi lỗ cổ phiếu, ROI, Giá hòa vốn &amp; Tác động phí giao dịch</title>
+<meta name="description" content="Tính lợi nhuận hoặc thua lỗ ròng từ giao dịch cổ phiếu sau phí hoa hồng, tỷ suất ROI, giá bán hòa vốn, tác động phí lên lợi nhuận gộp và bảng kịch bản biến động giá.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: Roboto, ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #fdca1e; --color-primary-hover: #e8b008; --color-primary-soft: #fffbeb;
+    --color-primary-ink: #9c6406; --color-ink: #0f172a; --color-neutral: #e2e8f0;
+  }
+</style>
+</head>
+<body class="bg-white font-sans text-ink antialiased">
+<main class="mx-auto max-w-5xl p-4 sm:p-6 space-y-6">
+
+  <!-- 1. VÍ DỤ NHANH & FORM CHI TIẾT GIAO DỊCH -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-6">
+
+    <!-- CÁC VÍ DỤ NHANH -->
+    <div class="rounded-2xl border border-dashed border-amber-300 bg-primary-soft/60 p-4 sm:p-5 space-y-3">
+      <div class="text-xs sm:text-sm font-bold text-primary-ink">Hãy thử các ví dụ này:</div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="applyStockPreset('aapl_growth')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#128200; Giao dịch tăng trưởng AAPL
+        </button>
+        <button type="button" onclick="applyStockPreset('loss_scenario')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#128201; Kịch bản thua lỗ
+        </button>
+        <button type="button" onclick="applyStockPreset('msft_swing')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#128142; Giao dịch ngắn hạn MSFT
+        </button>
+        <button type="button" onclick="applyStockPreset('high_vol_small_move')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#9889; Âm lượng lớn, độ khuếch đại nhỏ
+        </button>
+        <button type="button" onclick="applyStockPreset('zero_fee')" class="rounded-xl border border-amber-300 bg-white hover:bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary-ink cursor-pointer shadow-2xs transition-colors">
+          &#128640; Miễn phí hoa hồng
+        </button>
+      </div>
+    </div>
+
+    <!-- CHI TIẾT GIAO DỊCH -->
+    <div class="space-y-4">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-ink">
+        <span>&#128202;</span>
+        <span>CHI TIẾT GIAO DỊCH</span>
+      </div>
+      <div class="w-full h-px bg-neutral"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label for="buyPriceInput" class="block text-xs sm:text-sm font-bold text-ink">Giá mua mỗi cổ phiếu</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-sm font-bold text-slate-400 select-none">$</span>
+            <input type="text" id="buyPriceInput" value="350.00" inputmode="decimal" class="w-full rounded-xl border border-neutral focus:border-primary bg-white pl-9 pr-4 py-3 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="sellPriceInput" class="block text-xs sm:text-sm font-bold text-ink">Giá bán mỗi cổ phiếu</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-sm font-bold text-slate-400 select-none">$</span>
+            <input type="text" id="sellPriceInput" value="420.50" inputmode="decimal" class="w-full rounded-xl border border-neutral focus:border-primary bg-white pl-9 pr-4 py-3 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="sharesInput" class="block text-xs sm:text-sm font-bold text-ink">Số lượng cổ phiếu</label>
+        <div class="relative flex items-center">
+          <input type="text" id="sharesInput" value="50" inputmode="decimal" class="w-full rounded-xl border border-neutral focus:border-primary bg-white pl-4 pr-24 py-3 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+          <span class="absolute right-4 text-xs sm:text-sm font-medium text-slate-400 select-none">cổ phiếu</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOA HỒNG & PHÍ (TÙY CHỌN) -->
+    <div class="space-y-4">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-ink">
+        <span>&#128179;</span>
+        <span>HOA HỒNG &amp; PHÍ (TÙY CHỌN)</span>
+      </div>
+      <div class="w-full h-px bg-neutral"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label for="buyFeeInput" class="block text-xs sm:text-sm font-bold text-ink">Mua hoa hồng</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-sm font-bold text-slate-400 select-none">$</span>
+            <input type="text" id="buyFeeInput" value="4.95" inputmode="decimal" placeholder="0.00" class="w-full rounded-xl border border-neutral focus:border-primary bg-white pl-9 pr-4 py-3 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="sellFeeInput" class="block text-xs sm:text-sm font-bold text-ink">Hoa hồng bán hàng</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-sm font-bold text-slate-400 select-none">$</span>
+            <input type="text" id="sellFeeInput" value="4.95" inputmode="decimal" placeholder="0.00" class="w-full rounded-xl border border-neutral focus:border-primary bg-white pl-9 pr-4 py-3 text-sm sm:text-base font-mono font-bold text-ink outline-none">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KHUNG TÓM TẮT NHANH LỢI NHUẬN/THUA LỖ & ROI -->
+    <div id="quickSummaryBox" class="rounded-2xl border border-amber-300 bg-primary-soft/70 p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-3 text-center">
+        <div class="sm:col-span-5 space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">LỢI NHUẬN/THUA LỖ</div>
+          <div id="quickNetProfitVal" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-600">+3.515,10 đô la</div>
+        </div>
+
+        <div class="sm:col-span-2 flex justify-center">
+          <span id="quickTrendArrow" class="text-2xl font-bold text-emerald-600">&#9650;</span>
+        </div>
+
+        <div class="sm:col-span-5 space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">ROI</div>
+          <div id="quickRoiVal" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-600">+20,08%</div>
+        </div>
+      </div>
+
+      <div class="h-3 w-full rounded-full bg-slate-200 overflow-hidden flex">
+        <div id="quickCostBar" class="h-full bg-primary transition-all duration-300" style="width: 83.3%"></div>
+        <div id="quickProfitBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 16.7%"></div>
+      </div>
+    </div>
+
+    <button type="button" onclick="calculateStockPnl()" class="w-full min-h-12 rounded-xl bg-primary hover:bg-primary-hover px-6 font-bold text-sm sm:text-base text-ink shadow-xs cursor-pointer transition-colors flex items-center justify-center gap-2">
+      <span>&#128202;</span>
+      <span>Tính toán lãi/lỗ</span>
+    </button>
+
+  </div>
+
+  <!-- 2. THẺ KẾT QUẢ CHI TIẾT & BẢNG KÊ GIAO DỊCH -->
+  <div class="bg-white border border-neutral rounded-2xl overflow-hidden shadow-xs">
+    <div id="tradeHeroHeader" class="bg-emerald-600 text-white p-6 sm:p-8 text-center space-y-2">
+      <div id="tradeHeroTitle" class="text-sm sm:text-base font-bold opacity-95">Lợi nhuận thương mại</div>
+      <div id="tradeHeroAmount" class="font-mono text-4xl sm:text-5xl font-bold tracking-tight">+3.515,10 đô la</div>
+      <div id="tradeHeroMeta" class="text-xs sm:text-sm opacity-90">
+        Lợi tức đầu tư (ROI): +20,08% &middot; 50 cổ phiếu &middot; Giá cổ phiếu tăng 20,14%
+      </div>
+    </div>
+
+    <div class="p-6 space-y-3.5 text-xs sm:text-sm">
+      <div class="flex items-center justify-between py-1.5 border-b border-neutral/70">
+        <span class="text-slate-600">Giá mua mỗi cổ phiếu</span>
+        <span id="rowBuyPrice" class="font-mono font-bold text-ink">350,00 đô la</span>
+      </div>
+      <div class="flex items-center justify-between py-1.5 border-b border-neutral/70">
+        <span class="text-slate-600">Giá bán mỗi cổ phiếu</span>
+        <span id="rowSellPrice" class="font-mono font-bold text-ink">420,50 đô la</span>
+      </div>
+      <div class="flex items-center justify-between py-1.5 border-b border-neutral/70">
+        <span class="text-slate-600">Số lượng cổ phiếu</span>
+        <span id="rowSharesCount" class="font-mono font-bold text-ink">50</span>
+      </div>
+      <div class="flex items-center justify-between py-1.5 border-b border-neutral/70">
+        <span class="text-slate-600">Mua hoa hồng</span>
+        <span id="rowBuyFee" class="font-mono font-bold text-ink">4,95 đô la</span>
+      </div>
+      <div class="flex items-center justify-between py-1.5 border-b border-dashed border-neutral">
+        <span class="text-slate-600">Hoa hồng bán hàng</span>
+        <span id="rowSellFee" class="font-mono font-bold text-ink">4,95 đô la</span>
+      </div>
+      <div class="flex items-center justify-between py-1.5 border-b border-neutral/70">
+        <span class="text-slate-600">Tổng chi phí (Mua)</span>
+        <span id="rowTotalCost" class="font-mono font-bold text-ink">17.504,95 đô la</span>
+      </div>
+      <div class="flex items-center justify-between py-1.5 border-b border-dashed border-neutral">
+        <span class="text-slate-600">Tổng doanh thu (Bán hàng)</span>
+        <span id="rowTotalProceeds" class="font-mono font-bold text-ink">21.020,05 đô la</span>
+      </div>
+      <div class="flex items-center justify-between pt-2 text-base sm:text-lg font-bold">
+        <span class="text-ink">Lợi nhuận/Lỗ ròng</span>
+        <span id="rowNetPnl" class="font-mono text-emerald-600">+3.515,10 đô la</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 3 THẺ CHỈ SỐ ROI, HÒA VỐN & CƠ SỞ CHI PHÍ -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div id="roiMetricCard" class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 text-center space-y-1.5">
+      <div class="text-xl">&#128200;</div>
+      <div id="cardRoiVal" class="font-mono text-2xl sm:text-3xl font-bold text-emerald-600">+20,08%</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600">ROI</div>
+    </div>
+
+    <div class="rounded-2xl border border-neutral bg-white p-5 text-center shadow-2xs space-y-1.5">
+      <div class="text-xl">&#9878;</div>
+      <div id="cardBreakevenVal" class="font-mono text-2xl sm:text-3xl font-bold text-ink">350,20 đô la</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">HÒA VỐN</div>
+    </div>
+
+    <div class="rounded-2xl border border-neutral bg-white p-5 text-center shadow-2xs space-y-1.5">
+      <div class="text-xl">&#128176;</div>
+      <div id="cardCostBasisPerShareVal" class="font-mono text-2xl sm:text-3xl font-bold text-ink">350,10 đô la</div>
+      <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">CƠ SỞ CHI PHÍ / CỔ PHIẾU</div>
+    </div>
+  </div>
+
+  <!-- 4. PHÂN TÍCH TÁC ĐỘNG PHÍ & TỶ LỆ CHI PHÍ SO VỚI LỢI NHUẬN -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-5">
+    <div class="rounded-2xl border border-amber-300 bg-primary-soft/60 p-5 space-y-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-bold text-primary-ink text-sm sm:text-base">
+        <span>&#128179;</span>
+        <span>Phân tích tác động phí</span>
+      </div>
+
+      <div class="flex justify-between">
+        <span class="text-slate-700">Mua hoa hồng</span>
+        <span id="feeBuyVal" class="font-mono font-bold text-primary-ink">4,95 đô la</span>
+      </div>
+      <div class="flex justify-between pb-2 border-b border-dashed border-amber-300">
+        <span class="text-slate-700">Hoa hồng bán hàng</span>
+        <span id="feeSellVal" class="font-mono font-bold text-primary-ink">4,95 đô la</span>
+      </div>
+      <div class="flex justify-between font-bold text-ink">
+        <span>Tổng phí</span>
+        <span id="feeTotalVal" class="font-mono text-primary-ink">9,90 đô la</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-700">Lợi nhuận không mất phí</span>
+        <span id="grossProfitNoFeeVal" class="font-mono font-bold text-primary-ink">3.525,00 đô la</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-slate-700">Tác động của phí lên lợi nhuận gộp</span>
+        <span id="feeImpactPctVal" class="font-mono font-bold text-primary-ink">0,3%</span>
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <div class="text-xs sm:text-sm font-bold text-ink">Phân tích chi phí so với lợi nhuận</div>
+      <div class="h-7 w-full rounded-full bg-slate-100 overflow-hidden flex text-[11px] font-bold">
+        <div id="ratioCostSegment" class="h-full bg-primary text-ink flex items-center justify-center px-2 truncate transition-all duration-300" style="width: 83.3%">
+          Chi phí 83,3%
+        </div>
+        <div id="ratioProfitSegment" class="h-full bg-emerald-500 text-white flex items-center justify-center px-2 truncate transition-all duration-300" style="width: 16.7%">
+          Tăng 16,7%
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs text-slate-600">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-sm bg-primary inline-block"></span>
+          <span id="legendCostText">Chi phí (17.504,95 USD)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="legendProfitDot" class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>
+          <span id="legendProfitText">Lợi nhuận ($3,515.10)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. CÁC BƯỚC TÍNH TOÁN CHI TIẾT -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-4">
+    <h2 class="text-base sm:text-lg font-bold text-ink">Các bước tính toán</h2>
+    <div id="calculationStepsBox" class="rounded-2xl border border-neutral bg-slate-50/70 p-4 sm:p-5 space-y-2 font-mono text-xs sm:text-sm text-slate-700 leading-relaxed">
+      <!-- Render JS -->
+    </div>
+  </div>
+
+  <!-- 6. BẢNG KỊCH BẢN GIÁ BÁN -->
+  <div class="bg-white border border-neutral rounded-2xl p-6 shadow-xs space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base sm:text-lg font-bold text-ink">Bảng kịch bản theo mức thay đổi giá bán</h2>
+      <span class="text-xs text-slate-500">Không bao gồm thuế</span>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-neutral">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-primary text-ink font-bold">
+            <th class="py-3 px-4 text-center">THAY ĐỔI GIÁ</th>
+            <th class="py-3 px-4 text-right">GIÁ BÁN</th>
+            <th class="py-3 px-4 text-right">DOANH THU THUẦN</th>
+            <th class="py-3 px-4 text-right">LỢI NHUẬN/THUA LỖ</th>
+            <th class="py-3 px-4 text-right">ROI</th>
+          </tr>
+        </thead>
+        <tbody id="scenarioTableBody" class="divide-y divide-neutral">
+          <!-- Render JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const STOCK_PRESETS = {
+    aapl_growth:         { buy: '350.00', sell: '420.50', shares: '50',   buyFee: '4.95', sellFee: '4.95' },
+    loss_scenario:       { buy: '185.00', sell: '162.00', shares: '80',   buyFee: '4.95', sellFee: '4.95' },
+    msft_swing:          { buy: '410.00', sell: '448.75', shares: '35',   buyFee: '2.50', sellFee: '2.50' },
+    high_vol_small_move: { buy: '24.50',  sell: '24.85',  shares: '2000', buyFee: '9.95', sellFee: '9.95' },
+    zero_fee:            { buy: '142.30', sell: '168.90', shares: '60',   buyFee: '0.00', sellFee: '0.00' }
+  };
+
+  // Phân tích linh hoạt định dạng số quốc tế: 1,234.56 hoặc 1.234,56 hoặc 350,25
+  function parseFlexibleNumber(raw, fallback = 0) {
+    if (raw === null || raw === undefined) return fallback;
+    let s = String(raw).trim().replace(/\s+/g, '').replace(/\$/g, '');
+    if (!s) return fallback;
+
+    const hasComma = s.includes(',');
+    const hasDot = s.includes('.');
+
+    if (hasComma && hasDot) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+        // 1.234,56 -> 1234.56
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        // 1,234.56 -> 1234.56
+        s = s.replace(/,/g, '');
+      }
+    } else if (hasComma) {
+      const parts = s.split(',');
+      if (parts.length === 2 && parts[1].length !== 3) {
+        s = s.replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+    }
+
+    const num = parseFloat(s);
+    return Number.isFinite(num) ? num : fallback;
+  }
+
+  function formatVi(val, decimals = 2) {
+    if (!Number.isFinite(val)) return '0,00';
+    return val.toLocaleString('vi-VN', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function formatEn(val, decimals = 2) {
+    if (!Number.isFinite(val)) return '0.00';
+    return val.toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function formatSignedViDollar(val) {
+    const sign = val > 0 ? '+' : (val < 0 ? '-' : '');
+    return `${sign}${formatVi(Math.abs(val), 2)} đô la`;
+  }
+
+  function formatSignedViPercent(val) {
+    const sign = val > 0 ? '+' : (val < 0 ? '-' : '');
+    return `${sign}${formatVi(Math.abs(val), 2)}%`;
+  }
+
+  function applyStockPreset(key) {
+    const p = STOCK_PRESETS[key];
+    if (!p) return;
+    document.getElementById('buyPriceInput').value = p.buy;
+    document.getElementById('sellPriceInput').value = p.sell;
+    document.getElementById('sharesInput').value = p.shares;
+    document.getElementById('buyFeeInput').value = p.buyFee;
+    document.getElementById('sellFeeInput').value = p.sellFee;
+    calculateStockPnl();
+  }
+
+  function calculateStockPnl() {
+    let buyPrice = Math.max(0, parseFlexibleNumber(document.getElementById('buyPriceInput').value, 350));
+    let sellPrice = Math.max(0, parseFlexibleNumber(document.getElementById('sellPriceInput').value, 420.5));
+    let shares = parseFlexibleNumber(document.getElementById('sharesInput').value, 50);
+    if (shares <= 0) {
+      shares = 1;
+      document.getElementById('sharesInput').value = '1';
+    }
+    let buyFee = Math.max(0, parseFlexibleNumber(document.getElementById('buyFeeInput').value, 0));
+    let sellFee = Math.max(0, parseFlexibleNumber(document.getElementById('sellFeeInput').value, 0));
+
+    const grossBuy = buyPrice * shares;
+    const totalCost = grossBuy + buyFee;
+    const grossSell = sellPrice * shares;
+    const netProceeds = grossSell - sellFee;
+
+    const netPnl = netProceeds - totalCost;
+    const roiPct = totalCost > 0 ? (netPnl / totalCost) * 100 : 0;
+    const priceChangePct = buyPrice > 0 ? ((sellPrice - buyPrice) / buyPrice) * 100 : 0;
+
+    const totalFees = buyFee + sellFee;
+    const breakevenPrice = (grossBuy + totalFees) / shares;
+    const costBasisPerShare = totalCost / shares;
+
+    const grossProfitNoFee = grossSell - grossBuy;
+    const feeImpactText = grossProfitNoFee > 0
+      ? `${formatVi((totalFees / grossProfitNoFee) * 100, 1)}%`
+      : (totalFees > 0 ? '100,0%+' : '0,0%');
+
+    const isProfit = netPnl >= 0;
+    const sharesDisplay = Number.isInteger(shares) ? formatVi(shares, 0) : formatVi(shares, 4).replace(/0+$/, '').replace(/,$/, '');
+
+    // 1. Khung tóm tắt nhanh trong card form
+    const quickNetEl = document.getElementById('quickNetProfitVal');
+    const quickRoiEl = document.getElementById('quickRoiVal');
+    const quickArrowEl = document.getElementById('quickTrendArrow');
+
+    quickNetEl.textContent = formatSignedViDollar(netPnl);
+    quickRoiEl.textContent = formatSignedViPercent(roiPct);
+    quickNetEl.className = `font-mono text-2xl sm:text-3xl font-bold ${isProfit ? 'text-emerald-600' : 'text-rose-600'}`;
+    quickRoiEl.className = `font-mono text-2xl sm:text-3xl font-bold ${isProfit ? 'text-emerald-600' : 'text-rose-600'}`;
+    quickArrowEl.innerHTML = isProfit ? '&#9650;' : '&#9660;';
+    quickArrowEl.className = `text-2xl font-bold ${isProfit ? 'text-emerald-600' : 'text-rose-600'}`;
+
+    // Thanh tỷ lệ chi phí vs lợi nhuận/thua lỗ
+    const denomBar = totalCost + Math.abs(netPnl);
+    const costSharePct = denomBar > 0 ? (totalCost / denomBar) * 100 : 100;
+    const pnlSharePct = 100 - costSharePct;
+
+    document.getElementById('quickCostBar').style.width = `${costSharePct.toFixed(1)}%`;
+    const quickProfitBar = document.getElementById('quickProfitBar');
+    quickProfitBar.style.width = `${pnlSharePct.toFixed(1)}%`;
+    quickProfitBar.className = `h-full ${isProfit ? 'bg-emerald-500' : 'bg-rose-500'} transition-all duration-300`;
+
+    // 2. Hero banner & Bảng kê chi tiết
+    const heroHeader = document.getElementById('tradeHeroHeader');
+    heroHeader.className = `${isProfit ? 'bg-emerald-600' : 'bg-rose-600'} text-white p-6 sm:p-8 text-center space-y-2`;
+    document.getElementById('tradeHeroTitle').textContent = isProfit ? 'Lợi nhuận thương mại' : 'Thua lỗ thương mại';
+    document.getElementById('tradeHeroAmount').textContent = formatSignedViDollar(netPnl);
+
+    const priceDirWord = priceChangePct >= 0 ? 'tăng' : 'giảm';
+    document.getElementById('tradeHeroMeta').textContent =
+      `Lợi tức đầu tư (ROI): ${formatSignedViPercent(roiPct)} · ${sharesDisplay} cổ phiếu · Giá cổ phiếu ${priceDirWord} ${formatVi(Math.abs(priceChangePct), 2)}%`;
+
+    document.getElementById('rowBuyPrice').textContent = `${formatVi(buyPrice, 2)} đô la`;
+    document.getElementById('rowSellPrice').textContent = `${formatVi(sellPrice, 2)} đô la`;
+    document.getElementById('rowSharesCount').textContent = sharesDisplay;
+    document.getElementById('rowBuyFee').textContent = `${formatVi(buyFee, 2)} đô la`;
+    document.getElementById('rowSellFee').textContent = `${formatVi(sellFee, 2)} đô la`;
+    document.getElementById('rowTotalCost').textContent = `${formatVi(totalCost, 2)} đô la`;
+    document.getElementById('rowTotalProceeds').textContent = `${formatVi(netProceeds, 2)} đô la`;
+
+    const rowNetEl = document.getElementById('rowNetPnl');
+    rowNetEl.textContent = formatSignedViDollar(netPnl);
+    rowNetEl.className = `font-mono ${isProfit ? 'text-emerald-600' : 'text-rose-600'}`;
+
+    // 3. 3 thẻ chỉ số
+    const roiCard = document.getElementById('roiMetricCard');
+    roiCard.className = isProfit
+      ? 'rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 text-center space-y-1.5'
+      : 'rounded-2xl border border-rose-200 bg-rose-50/60 p-5 text-center space-y-1.5';
+    const cardRoiVal = document.getElementById('cardRoiVal');
+    cardRoiVal.textContent = formatSignedViPercent(roiPct);
+    cardRoiVal.className = `font-mono text-2xl sm:text-3xl font-bold ${isProfit ? 'text-emerald-600' : 'text-rose-600'}`;
+
+    document.getElementById('cardBreakevenVal').textContent = `${formatVi(breakevenPrice, 2)} đô la`;
+    document.getElementById('cardCostBasisPerShareVal').textContent = `${formatVi(costBasisPerShare, 2)} đô la`;
+
+    // 4. Phân tích tác động phí
+    document.getElementById('feeBuyVal').textContent = `${formatVi(buyFee, 2)} đô la`;
+    document.getElementById('feeSellVal').textContent = `${formatVi(sellFee, 2)} đô la`;
+    document.getElementById('feeTotalVal').textContent = `${formatVi(totalFees, 2)} đô la`;
+    document.getElementById('grossProfitNoFeeVal').textContent = `${formatVi(grossProfitNoFee, 2)} đô la`;
+    document.getElementById('feeImpactPctVal').textContent = feeImpactText;
+
+    const ratioCostSeg = document.getElementById('ratioCostSegment');
+    const ratioProfitSeg = document.getElementById('ratioProfitSegment');
+    ratioCostSeg.style.width = `${costSharePct.toFixed(1)}%`;
+    ratioCostSeg.textContent = `Chi phí ${formatVi(costSharePct, 1)}%`;
+
+    ratioProfitSeg.style.width = `${pnlSharePct.toFixed(1)}%`;
+    ratioProfitSeg.className = `h-full ${isProfit ? 'bg-emerald-500' : 'bg-rose-500'} text-white flex items-center justify-center px-2 truncate transition-all duration-300`;
+    ratioProfitSeg.textContent = `${isProfit ? 'Tăng' : 'Lỗ'} ${formatVi(pnlSharePct, 1)}%`;
+
+    document.getElementById('legendCostText').textContent = `Chi phí (${formatVi(totalCost, 2)} USD)`;
+    document.getElementById('legendProfitDot').className = `w-3 h-3 rounded-sm ${isProfit ? 'bg-emerald-500' : 'bg-rose-500'} inline-block`;
+    document.getElementById('legendProfitText').textContent = `${isProfit ? 'Lợi nhuận' : 'Thua lỗ'} (${netPnl < 0 ? '-' : ''}$${formatEn(Math.abs(netPnl), 2)})`;
+
+    // 5. Các bước tính toán
+    const netPnlSignedEn = `${netPnl < 0 ? '-' : ''}$${formatEn(Math.abs(netPnl), 2)}`;
+    document.getElementById('calculationStepsBox').innerHTML = `
+      <div>Giá mua: <strong>${formatVi(buyPrice, 2)} USD</strong> &times; ${sharesDisplay} cổ phiếu = <strong>${formatVi(grossBuy, 2)} USD</strong></div>
+      <div>+ Phí hoa hồng mua hàng: <strong>${formatVi(buyFee, 2)} đô la</strong></div>
+      <div>Tổng vốn đầu tư (theo giá gốc): <strong>${formatVi(totalCost, 2)} đô la</strong></div>
+      <div class="pt-1">Giá bán: <strong>${formatVi(sellPrice, 2)} đô la</strong> &times; ${sharesDisplay} cổ phiếu = <strong>${formatVi(grossSell, 2)} đô la</strong></div>
+      <div>- Hoa hồng bán hàng: <strong>${formatVi(sellFee, 2)} đô la</strong></div>
+      <div>Tổng số tiền thu được: <strong>${formatVi(netProceeds, 2)} đô la</strong></div>
+      <div class="pt-1 font-bold text-ink">Lợi nhuận/Lỗ ròng: $${formatEn(netProceeds, 2)} - $${formatEn(totalCost, 2)} = <span class="${isProfit ? 'text-emerald-600' : 'text-rose-600'}">${netPnlSignedEn}</span></div>
+      <div>Tỷ suất lợi nhuận đầu tư (ROI): <strong class="${isProfit ? 'text-emerald-600' : 'text-rose-600'}">${formatVi(roiPct, 2)}%</strong></div>
+      <div>Tổng phí đã thanh toán: <strong>${formatVi(totalFees, 2)} đô la</strong></div>
+      <div>Giá bán hòa vốn: <strong>${formatVi(breakevenPrice, 2)} đô la Mỹ/cổ phiếu</strong></div>
+    `;
+
+    // 6. Bảng kịch bản (-30% đến +50% so với giá mua)
+    const pctSteps = [-30, -20, -10, -5, 0, 5, 10, 20, 30, 50];
+    document.getElementById('scenarioTableBody').innerHTML = pctSteps.map(pct => {
+      const simSellPrice = buyPrice * (1 + pct / 100);
+      const simNetRev = simSellPrice * shares - sellFee;
+      const simPnl = simNetRev - totalCost;
+      const simRoi = totalCost > 0 ? (simPnl / totalCost) * 100 : 0;
+
+      const isZeroRow = pct === 0;
+      const rowCls = isZeroRow ? 'bg-primary-soft/80 font-bold' : 'bg-white hover:bg-slate-50';
+      const pctCls = pct > 0 ? 'text-emerald-600' : 'text-rose-600';
+      const pnlCls = simPnl >= 0 ? 'text-emerald-600' : 'text-rose-600';
+
+      return `
+        <tr class="${rowCls}">
+          <td class="py-3 px-4 text-center font-mono font-bold ${pctCls}">${pct > 0 ? `+${pct}%` : `${pct}%`}</td>
+          <td class="py-3 px-4 text-right font-mono text-ink">${formatVi(simSellPrice, 2)} đô la</td>
+          <td class="py-3 px-4 text-right font-mono text-slate-700">${simNetRev.toFixed(2)} đô la</td>
+          <td class="py-3 px-4 text-right font-mono font-bold ${pnlCls}">${simPnl.toFixed(2)}</td>
+          <td class="py-3 px-4 text-right font-mono font-bold ${pnlCls}">${formatVi(simRoi, 2)}%</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Khởi tạo mặc định giống ảnh mẫu ($350.00 mua, $420.50 bán, 50 cổ phiếu, $4.95 phí mua, $4.95 phí bán)
+  calculateStockPnl();
+</script>
+</body>
+</html>
